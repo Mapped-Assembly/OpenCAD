@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.5 - 2026-11-30
+
+Release of main including changes through `9c0c6dc`.
+
+- URDF import and export, robot viewport joint controls, and portable bundle export.
+- Independent URDF kinematics verification and pinned Quaddle fixtures.
+- Versioned robot mechanisms and a verified planar four-bar solver.
+- Portable ROS handoff metadata and pinned OpenIndustries interoperability checks.
+- Aligned core, agent, backend, and viewport versions and Python dependency pins
+  at 0.2.5.
+
 ## 0.2.3 - 2026-08-20
 
 Published: `opencad`, `opencad-agent`, and `opencad-backend` on PyPI.
