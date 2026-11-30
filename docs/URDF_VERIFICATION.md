@@ -64,9 +64,9 @@ robot URDFs must pass strict external validation.
 From the OpenCAD repository root:
 
 ```bash
-uv sync --package opencad --group test
+uv sync --package formacad --group test
 OPENCAD_ROBOT_VERIFICATION_REPORT=reports/robot-verification.json \
-  uv run --package opencad --no-sync \
+  uv run --package formacad --no-sync \
   --with 'yourdfpy==0.0.60' \
   --with 'huggingface-hub==1.12.0' \
   python scripts/verify_robot_urdf_independent.py

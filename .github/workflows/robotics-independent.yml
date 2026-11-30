@@ -35,10 +35,10 @@ jobs:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v5
       - name: Install OpenCAD (no backend or UI dependencies)
-        run: uv sync --package opencad --group test
+        run: uv sync --package formacad --group test
       - name: Run mandatory external URDF parser and FK comparisons
         run: |
-          uv run --package opencad --no-sync \
+          uv run --package formacad --no-sync \
             --with 'yourdfpy==0.0.60' \
             --with 'huggingface-hub==1.12.0' \
             python scripts/verify_robot_urdf_independent.py

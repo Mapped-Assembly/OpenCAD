@@ -191,9 +191,28 @@ def _cmd_run(args: argparse.Namespace) -> int:
     added_script_directory = script_directory not in sys.path
     if added_script_directory:
         sys.path.insert(0, script_directory)
+    modules_before = set(sys.modules)
+    local_names = {
+        path.stem if path.is_file() else path.name
+        for path in Path(script_directory).iterdir()
+        if path.suffix == ".py" or (path.is_dir() and (path / "__init__.py").exists())
+    }
+    shadowed_modules = {
+        name: module for name, module in list(sys.modules.items())
+        if name.split(".")[0] in local_names
+    }
+    for name in shadowed_modules:
+        sys.modules.pop(name, None)
     try:
         runpy.run_path(str(script_path), run_name="__main__")
     finally:
+        # Project-local imports must not leak into the next in-process run.
+        # Two models can both have a "components" package with different files.
+        for name in (set(sys.modules) - modules_before) | shadowed_modules.keys():
+            source = getattr(sys.modules.get(name), "__file__", None)
+            if source and Path(source).resolve().is_relative_to(script_directory):
+                sys.modules.pop(name, None)
+        sys.modules.update(shadowed_modules)
         if added_script_directory:
             sys.path.remove(script_directory)
 

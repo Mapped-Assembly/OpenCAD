@@ -2,27 +2,25 @@
 
 ## Core / Backend Boundary
 
-The core is a separate distribution from the backend, not just a separate
-directory. OpenCAD is a uv workspace of three Python packages:
+OpenCAD ships one Python distribution, `formacad`, with three source components:
 
 | Distribution | Location | Ships | Depends on |
 |--------------|----------|-------|------------|
-| `opencad` | `packages/opencad` | `opencad`, `opencad.kernel`, `opencad.solver`, `opencad.tree` | pydantic, numpy |
-| `opencad-agent` | `packages/opencad-agent` | `opencad_agent` | `opencad`; `[llm]` adds LiteLLM |
-| `opencad-backend` | `apps/backend` | `opencad_server` | `opencad`, `opencad-agent[llm]`, FastAPI, httpx, uvicorn |
+| `formacad` | `packages/opencad` | `opencad`, `opencad.kernel`, `opencad.solver`, `opencad.tree` | pydantic, numpy, OCCT |
+| `formacad` | `packages/opencad-agent` | `opencad_agent` | core modules, LiteLLM |
+| `formacad` | `apps/backend` | `opencad_server` | core/agent modules, FastAPI, httpx, uvicorn |
 
-The dependency arrow runs core ← agent ← backend and never reverses. `pip
-install opencad` gets you a working geometry kernel, solver, feature tree,
-fluent API, and CLI with no web framework anywhere in the environment.
+The code dependency arrow runs core ← agent ← backend and never reverses.
+`pip install formacad` installs the geometry kernel, solver, feature tree,
+fluent API, CLI, agent, and HTTP service together.
 
 Two mechanisms keep it that way:
 
 1. `apps/backend/tests/test_core_boundary.py` parses every non-test module in
    the core packages and fails on any import of `fastapi`, `starlette`,
    `httpx`, `uvicorn`, `sse_starlette`, `dotenv`, or `opencad_server`.
-2. CI runs a job per package with `uv sync --package <name>`, so each test
-   suite executes with only that package's own dependencies installed. A core
-   module that reaches for the backend fails to import, not just to lint.
+2. CI tests each component and the complete distribution using the root
+   package configuration.
 
 ### Backend contents (`apps/backend/src/opencad_server`)
 

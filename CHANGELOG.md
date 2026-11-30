@@ -1,5 +1,13 @@
 # Changelog
 
+## FormaCAD 0.2.5 - 2026-11-30
+
+- Consolidated the CAD core, modelling agent, and HTTP backend into one
+  `formacad` distribution built from the repository root. OCCT and agent/backend
+  dependencies are included by default. Python imports (`opencad`,
+  `opencad_agent`, `opencad_server`) and the `opencad` command remain unchanged.
+- Added GitHub Actions trusted publishing for the `formacad` PyPI project.
+
 ## 0.2.5 - 2026-11-30
 
 Release of main including changes through `9c0c6dc`.

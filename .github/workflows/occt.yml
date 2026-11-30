@@ -39,14 +39,13 @@ jobs:
           python-version: "3.11"
           enable-cache: true
           cache-dependency-glob: |
-            packages/opencad/pyproject.toml
+            pyproject.toml
             scripts/occt-constraints.txt
-      # Deliberately install only the editable core + native extra, not the
-      # workspace's agent/backend/rendering stacks. Existing CI covers those.
+      # Exercise the consolidated distribution against pinned native libraries.
       - name: Install native core test environment
         run: |
           uv venv --python 3.11 .venv-occt
-          uv pip install --python .venv-occt -c scripts/occt-constraints.txt -e "./packages/opencad[occt]" "pytest>=8,<10"
+          uv pip install --python .venv-occt -c scripts/occt-constraints.txt -e ".[occt]" "pytest>=8,<10"
       - name: Record resolved dependencies
         run: |
           python -c "from pathlib import Path; Path('test-results').mkdir(exist_ok=True)"

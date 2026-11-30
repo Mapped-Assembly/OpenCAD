@@ -112,7 +112,7 @@ https://huggingface.co/petoi/quaddle and run:
 
 ```bash
 OPENCAD_TEST_QUADDLE_URDF=/path/to/quaddle/robot.urdf \
-  uv run --package opencad python -m pytest packages/opencad/tests/robotics/test_urdf_import.py
+  uv run --package formacad python -m pytest packages/opencad/tests/robotics/test_urdf_import.py
 ```
 
 The optional fixture asserts 46 links, 45 joints (16 revolute, 8 continuous,

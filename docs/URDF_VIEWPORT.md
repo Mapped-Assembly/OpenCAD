@@ -15,7 +15,7 @@ pnpm install --frozen-lockfile
 pnpm --filter opencad-viewport build
 
 OPENCAD_KERNEL_BACKEND=analytic \
-  uv run --package opencad-backend python -m uvicorn opencad_server.app:app --port 8000
+  uv run --package formacad python -m uvicorn opencad_server.app:app --port 8000
 # In a second terminal:
 pnpm --filter opencad-viewport-app dev
 ```
@@ -72,8 +72,8 @@ missing geometry as a valid loaded robot.
 ## Verification
 
 ```bash
-uv run --package opencad-backend python -m pytest apps/backend/tests/test_robotics_api.py
-uv run --package opencad python -m pytest packages/opencad/tests/robotics/test_robot_poses.py
+uv run --package formacad python -m pytest apps/backend/tests/test_robotics_api.py
+uv run --package formacad python -m pytest packages/opencad/tests/robotics/test_robot_poses.py
 pnpm --filter opencad-viewport test
 ```
 

@@ -22,15 +22,13 @@ RUN apt-get update \
         libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY README.md ./
+COPY README.md LICENSE pyproject.toml ./
 COPY packages ./packages
 COPY apps/backend ./apps/backend
 
-# Install in dependency order: core, then agent, then the HTTP layer.
+# The root distribution contains core, agent, and HTTP modules.
 RUN python -m pip install --upgrade pip \
-    && python -m pip install "./packages/opencad[full]" \
-    && python -m pip install "./packages/opencad-agent[llm]" \
-    && python -m pip install "./apps/backend[stream]"
+    && python -m pip install ".[full]"
 
 EXPOSE 8000
 

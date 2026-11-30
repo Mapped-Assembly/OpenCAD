@@ -2,10 +2,8 @@
 
 A modular CAD system for parametric, programmable, and AI-assisted design
 
-[![opencad](https://img.shields.io/pypi/v/opencad?label=opencad)](https://pypi.org/project/opencad/)
-[![opencad-agent](https://img.shields.io/pypi/v/opencad-agent?label=opencad-agent)](https://pypi.org/project/opencad-agent/)
-[![opencad-backend](https://img.shields.io/pypi/v/opencad-backend?label=opencad-backend)](https://pypi.org/project/opencad-backend/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/opencad/)
+[![formacad](https://img.shields.io/pypi/v/formacad?label=formacad)](https://pypi.org/project/formacad/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/formacad/)
 [![opencad-viewport](https://img.shields.io/npm/v/opencad-viewport?label=opencad-viewport&logo=npm)](https://www.npmjs.com/package/opencad-viewport)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -57,33 +55,30 @@ under `.codex-plugin/` and `.claude-plugin/`.
 
 ## Layout
 
-This is a uv workspace of three Python distributions and a pnpm workspace
-holding one npm package, all independently installable. The core carries no
-web framework: the dependency arrow runs core ← agent ← backend and never the
-other way. Applications under `apps/` are never published; they consume the
-libraries under `packages/`.
+The root Python project builds one distribution, `formacad`, containing the
+CAD core, modelling agent, and HTTP backend. Source modules retain their
+existing locations and imports. The React viewport is a separate npm package.
 
 ```text
 packages/
-├── opencad/             # dist: opencad — kernel, solver, tree, fluent API, CLI
-│   ├── src/             #   pydantic + numpy only. No FastAPI, no httpx.
+├── opencad/             # formacad: kernel, solver, tree, fluent API, CLI
+│   ├── src/             #   transport-independent geometry modules
 │   └── tests/
-├── opencad-agent/       # dist: opencad-agent — LLM modelling on the core
-│   ├── src/             #   depends on opencad; [llm] extra adds LiteLLM
+├── opencad-agent/       # formacad: LLM modelling on the core
+│   ├── src/             #   opencad_agent modules
 │   └── tests/
 └── opencad-viewport/    # npm: opencad-viewport — React component library
     └── src/             #   react/three are peer deps, never bundled
 apps/
-├── backend/             # dist: opencad-backend — the only FastAPI consumer
+├── backend/             # formacad: HTTP backend
 │   ├── src/             #   opencad_server: routers, app factory, HTTP client
 │   └── tests/
 └── opencad_viewport/    # reference app hosting the components (not published)
 scripts/                 # Development and smoke-test scripts
 ```
 
-Each package installs and tests on its own; CI runs a job per package with
-only that package's dependencies present, so a core module that reaches for
-the backend fails the build.
+CI tests each source component and the full installed distribution. Import
+boundary tests keep geometry and agent code independent of the HTTP layer.
 
 ## Quickstart
 
@@ -91,18 +86,19 @@ the backend fails the build.
 
 ### 1. Install
 
-Published on PyPI. Pick the layer you need — each installs independently, and
-each pulls the ones below it:
+The single Python distribution is named `formacad`. Once published, install it
+with:
 
 ```bash
-pip install opencad                   # core: kernel, solver, tree, fluent API, CLI
-pip install "opencad[occt]"           #   + OCCT B-rep backend (real STEP/STL)
-pip install "opencad-agent[llm]"      #   + natural-language modelling
-pip install opencad-backend           #   + the FastAPI HTTP service
+pip install formacad
 ```
 
-Installing `opencad` alone gets you a working kernel with **no web framework in
-the environment** — no FastAPI, no httpx. That is the point of the split:
+Python imports remain
+`opencad`, `opencad_agent`, and `opencad_server`; the CLI remains `opencad`.
+
+This includes the OCCT geometry backend for STEP/STL export, the modelling
+agent and its LiteLLM dependency, and the FastAPI HTTP backend. Agent calls
+require provider credentials. Basic CAD construction runs locally:
 
 ```python
 from opencad import Part, Sketch
@@ -111,8 +107,8 @@ plate = Part().extrude(Sketch().rect(80, 30), depth=4)
 plate.fillet(edges="all", radius=1.0)
 ```
 
-Cross-package versions move in lockstep and are pinned exactly, so
-`opencad-agent 0.2.3` can only resolve against `opencad 0.2.3`.
+The command remains `opencad`, for example
+`opencad run model.py --export model.step`.
 
 The React components ship separately on npm:
 
@@ -126,26 +122,21 @@ singleton-sensitive, so the library never bundles them.
 For local development from this repository:
 
 ```bash
-uv sync --all-packages --all-extras --group test
+uv sync --all-extras --group test
 cp .env.example .env
 ```
 
-Keep `--all-extras`. The OCCT B-rep backend ships behind the `occt` extra, and
-without it the kernel falls back to the analytic backend, which cannot export
-STEP.
-
-To work on one package in isolation, sync only its dependencies:
+OCCT is included by default. `--all-extras` also installs video encoding and
+HTTP streaming support. To install the source directly:
 
 ```bash
-uv sync --package opencad --extra occt --group test          # core alone, no web stack
-uv sync --package opencad-agent --group test                 # core + agent
-uv sync --package opencad-backend --extra occt --group test  # everything
+pip install .
 ```
 
 ### 2. Start backend services
 
 ```bash
-uv run --package opencad-backend --extra occt \
+uv run --package formacad \
   python -m uvicorn opencad_server.app:app --reload --port 8000
 ```
 
@@ -353,8 +344,8 @@ Or test one package with only its own dependencies installed — this is what CI
 does, and it is what keeps the core independent of the backend:
 
 ```bash
-uv sync --package opencad --extra occt --group test
-cd packages/opencad && uv run --no-sync --package opencad --project ../.. python -m pytest
+uv sync --package formacad --extra occt --group test
+cd packages/opencad && uv run --no-sync --package formacad --project ../.. python -m pytest
 ```
 
 ## Headless Scripting

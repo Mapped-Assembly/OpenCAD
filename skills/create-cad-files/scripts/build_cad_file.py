@@ -35,7 +35,7 @@ def _run_model(model_path: Path, output_path: Path, tree_path: Path | None) -> i
         from opencad.runtime import RuntimeContext, set_default_context
     except ImportError as exc:
         raise RuntimeError(
-            'OpenCAD with OCCT is required. Install it with: pip install "opencad[occt]>=0.2.1"'
+            'OpenCAD with OCCT is required. Install it with: pip install "formacad[occt]>=0.2.5"'
         ) from exc
 
     context = RuntimeContext(backend=create_backend("occt", require_native=True))

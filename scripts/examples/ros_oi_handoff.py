@@ -1,6 +1,6 @@
 """Runnable OpenCAD -> ROS2 URDF package -> OpenIndustries asset example.
 
-    uv run --package opencad python scripts/examples/ros_oi_handoff.py /tmp/bench_robot
+    uv run --package formacad python scripts/examples/ros_oi_handoff.py /tmp/bench_robot
 
 This creates portable ROS package files and oi.asset.json with static neutral
 geometry. It does not simulate or validate hardware motion.

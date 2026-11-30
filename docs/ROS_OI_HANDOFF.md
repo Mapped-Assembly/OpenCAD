@@ -10,8 +10,8 @@ validation limits.
 From OpenCAD's repository root:
 
 ```bash
-uv sync --package opencad --group test
-uv run --no-sync --package opencad python scripts/examples/ros_oi_handoff.py /tmp/bench_robot_description
+uv sync --package formacad --group test
+uv run --no-sync --package formacad python scripts/examples/ros_oi_handoff.py /tmp/bench_robot_description
 
 # Also works from a typed robot JSON or a URDFImportResult document:
 opencad export ros-package my-robot.opencad.json \
@@ -113,7 +113,7 @@ and are **not** evidence of correct robot kinematics.
 ## Contract checks
 
 ```bash
-uv run --no-sync --package opencad python -m pytest packages/opencad/tests/robotics/test_ros_oi_handoff.py
+uv run --no-sync --package formacad python -m pytest packages/opencad/tests/robotics/test_ros_oi_handoff.py
 ```
 
 The companion consumer test in OpenIndustries is

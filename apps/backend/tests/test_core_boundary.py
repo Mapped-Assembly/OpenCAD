@@ -1,10 +1,10 @@
 """Enforce the core/backend separation.
 
-The core distributions (``packages/opencad`` and ``packages/opencad-agent``)
-hold geometry, solving, tree, and agent logic. They ship without a web stack,
-so they may not depend on the HTTP transport layer (``opencad_server``) or on
-any web/network library. All FastAPI routing and all outbound HTTP lives in
-``apps/backend``.
+The core modules (``packages/opencad`` and ``packages/opencad-agent``)
+hold geometry, solving, tree, and agent logic. Although they ship alongside
+the backend in one distribution, their code must remain independent of the
+HTTP transport layer (``opencad_server``) and web/network libraries.
+All FastAPI routing and outbound HTTP lives in ``apps/backend``.
 
 This test locates the core packages through their installed modules, so it
 works from a workspace checkout and from an installed environment alike.

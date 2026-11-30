@@ -8,8 +8,7 @@ on:
       - feature/**
 
 jobs:
-  # Each package is synced with ONLY its own dependencies and tested from its
-  # own directory. A core package that reaches for the backend fails here.
+  # Test each source component from the single installed distribution.
   package:
     name: ${{ matrix.package }}
     runs-on: windows-latest
@@ -17,11 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - package: opencad
+          - package: formacad
             directory: packages/opencad
-          - package: opencad-agent
+          - package: agent
             directory: packages/opencad-agent
-          - package: opencad-backend
+          - package: backend
             directory: apps/backend
     env:
       OPENCAD_KERNEL_BACKEND: analytic
@@ -32,10 +31,10 @@ jobs:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v5
       - name: Install ${{ matrix.package }} only
-        run: uv sync --package ${{ matrix.package }} --group test
+        run: uv sync --group test
       - name: Run ${{ matrix.package }} tests
         working-directory: ${{ matrix.directory }}
-        run: uv run --no-sync --package ${{ matrix.package }} --project ../.. python -m pytest
+        run: uv run --no-sync --project ../.. python -m pytest .
 
   workspace:
     name: Workspace

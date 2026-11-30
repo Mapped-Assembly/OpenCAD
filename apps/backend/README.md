@@ -1,13 +1,13 @@
 # opencad-backend
 
-FastAPI transport over the OpenCAD core. This is the only distribution in the
-repository that depends on a web framework — `opencad` and `opencad-agent`
-carry no FastAPI, Starlette, httpx, or uvicorn.
+FastAPI transport over the OpenCAD core, included in the single `formacad`
+distribution. HTTP code stays in `opencad_server`; the geometry and agent
+modules remain transport-independent.
 
 ## Run
 
 ```bash
-uv run --package opencad-backend --extra occt \
+uv run --package formacad \
   python -m uvicorn opencad_server.app:app --reload --port 8000
 ```
 

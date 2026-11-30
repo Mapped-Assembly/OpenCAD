@@ -82,9 +82,9 @@ provenance manifest without writing nonstandard tags into `robot.urdf`.
 ## Run
 
 ```bash
-uv sync --package opencad --group test
-uv run --no-sync --package opencad python -m pytest packages/opencad/tests/robotics/test_mechanism_constraints.py
-uv run --no-sync --package opencad python scripts/verify_four_bar_benchmark.py
+uv sync --package formacad --group test
+uv run --no-sync --package formacad python -m pytest packages/opencad/tests/robotics/test_mechanism_constraints.py
+uv run --no-sync --package formacad python scripts/verify_four_bar_benchmark.py
 ```
 
 CI: `.github/workflows/robotics-constraints.yml` enforces the dimensioned

@@ -146,6 +146,32 @@ def test_cli_tree_only_run_supports_analytic_backend(tmp_path: Path) -> None:
     assert tree_path.exists()
 
 
+@pytest.mark.parametrize("first_run_fails", [False, True])
+def test_cli_runs_independent_projects_with_same_import_names(
+    tmp_path: Path, first_run_fails: bool
+) -> None:
+    for size in (1, 2):
+        project = tmp_path / str(size)
+        components = project / "components"
+        components.mkdir(parents=True)
+        (components / "__init__.py").write_text("", encoding="utf-8")
+        (components / "dimensions.py").write_text(f"SIZE = {size}\n", encoding="utf-8")
+        script = project / "model.py"
+        fail = first_run_fails and size == 1
+        script.write_text(
+            "from components.dimensions import SIZE\n"
+            f"assert SIZE == {size}\n"
+            + ("raise RuntimeError('model failed')\n" if fail else ""),
+            encoding="utf-8",
+        )
+        args = ["run", str(script), "--backend", "analytic"]
+        if fail:
+            with pytest.raises(RuntimeError, match="model failed"):
+                main(args)
+        else:
+            assert main(args) == 0
+
+
 def test_cli_rejects_unknown_export_extension(tmp_path: Path) -> None:
     script_path = tmp_path / "model.py"
     script_path.write_text("from opencad import Part\nPart().box(1, 1, 1)\n", encoding="utf-8")

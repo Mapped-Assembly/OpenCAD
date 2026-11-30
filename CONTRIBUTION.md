@@ -2,24 +2,16 @@
 
 ## Development Setup
 
-Use uv for Python and pnpm for the viewport. Both are workspaces, so install
-from the repository root.
+Use uv for the Python distribution and pnpm for the viewport workspace.
+Install from the repository root.
 
 ```bash
-uv sync --all-packages --all-extras --group test
+uv sync --all-extras --group test
 pnpm install
 ```
 
-Omitting `--all-extras` leaves the OCCT B-rep backend uninstalled, and the
-kernel then falls back to the analytic backend, which cannot export STEP.
-
-To work on a single Python package with only its own dependencies present:
-
-```bash
-uv sync --package opencad --extra occt --group test          # core alone, no web stack
-uv sync --package opencad-agent --group test                 # core + agent
-uv sync --package opencad-backend --extra occt --group test  # everything
-```
+OCCT and agent/backend dependencies are included by default. `--all-extras`
+also installs video encoding and HTTP streaming support.
 
 ## Verification
 
@@ -34,25 +26,23 @@ pnpm --filter opencad-viewport-app build
 
 ## Layout
 
-Libraries live under `packages/` and are published; applications live under
-`apps/` and are not.
+The root `pyproject.toml` builds one Python distribution from three source
+directories. The viewport remains a separate npm library.
 
 | Path | Distribution | Notes |
 |------|--------------|-------|
-| `packages/opencad` | `opencad` (PyPI) | kernel, solver, tree, fluent API, CLI |
-| `packages/opencad-agent` | `opencad-agent` (PyPI) | LLM agent; depends on `opencad` |
+| `packages/opencad` | `formacad` (PyPI) | kernel, solver, tree, fluent API, CLI |
+| `packages/opencad-agent` | `formacad` (PyPI) | LLM agent |
 | `packages/opencad-viewport` | `opencad-viewport` (npm) | React components |
-| `apps/backend` | `opencad-backend` (PyPI) | FastAPI transport |
+| `apps/backend` | `formacad` (PyPI) | FastAPI transport |
 | `apps/opencad_viewport` | — | reference app, private |
 
 The dependency arrow runs core ← agent ← backend and never reverses. The core
 packages must not import FastAPI, Starlette, httpx, uvicorn, python-dotenv, or
 `opencad_server`; `apps/backend/tests/test_core_boundary.py` enforces this, and
-CI runs a job per package with only that package's dependencies installed.
+CI runs each component's tests against the consolidated installation.
 
-Cross-package versions move in lockstep and are pinned exactly
-(`opencad==0.2.0`), because uv's workspace sources are dev-only metadata that
-never reach a published wheel.
+Build the distribution from the repository root with `uv build`.
 
 ## Integration Contract
 

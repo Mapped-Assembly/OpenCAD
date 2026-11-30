@@ -1,32 +1,69 @@
-# Virtual workspace root. There is no package here — every distribution lives
-# in a workspace member:
-#
-#   packages/opencad         core geometry kernel, solver, tree, fluent API
-#   packages/opencad-agent   LLM agent, depends on the core
-#   apps/backend             FastAPI transport, depends on both
-#
-# Sync everything for development:  uv sync --all-packages --all-extras --group test
-# Run the full suite:               uv run --all-packages python -m pytest
-#
-# Keep --all-extras: the OCCT B-rep backend lives behind the opencad "occt"
-# extra, and without it the kernel falls back to the analytic backend, which
-# cannot export STEP. Dropping --group test likewise removes pytest.
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
 
-[tool.uv.workspace]
-members = [
-  "packages/opencad",
-  "packages/opencad-agent",
-  "apps/backend",
+[project]
+name = "formacad"
+version = "0.2.5"
+description = "OpenCAD geometry, modelling agent, and HTTP backend in one distribution"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Manufacturing",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = [
+  "pydantic>=2",
+  "numpy>=2",
+  "cadquery>=2.4",
+  "cadquery-ocp>=7.7",
+  "scipy>=1.12",
+  "networkx>=3",
+  "pillow>=10",
+  "litellm>=1.82.1",
+  "fastapi>=0.100",
+  "httpx>=0.27",
+  "python-dotenv>=1.0",
+  "uvicorn>=0.30",
 ]
 
-[tool.uv.sources]
-opencad = { workspace = true }
-opencad-agent = { workspace = true }
+[project.scripts]
+opencad = "opencad.cli:main"
+
+# Retain familiar extras for existing install commands. CAD and agent support
+# are now included by default; video and streaming remain optional additions.
+[project.optional-dependencies]
+occt = ["cadquery>=2.4", "cadquery-ocp>=7.7"]
+solver = ["scipy>=1.12"]
+graph = ["networkx>=3"]
+render = ["pillow>=10"]
+llm = ["litellm>=1.82.1"]
+video = ["imageio-ffmpeg>=0.5"]
+stream = ["sse-starlette>=2.0"]
+full = ["imageio-ffmpeg>=0.5", "sse-starlette>=2.0"]
 
 [dependency-groups]
-test = [
-  "pytest>=8",
-]
+test = ["pytest>=8", "imageio-ffmpeg>=0.5"]
+
+[tool.setuptools.package-dir]
+opencad = "packages/opencad/src/opencad"
+opencad_agent = "packages/opencad-agent/src/opencad_agent"
+opencad_server = "apps/backend/src/opencad_server"
+
+[tool.setuptools.packages.find]
+where = ["packages/opencad/src", "packages/opencad-agent/src", "apps/backend/src"]
+include = ["opencad", "opencad.*", "opencad_agent", "opencad_agent.*", "opencad_server", "opencad_server.*"]
+namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = [

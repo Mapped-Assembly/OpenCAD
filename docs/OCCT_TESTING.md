@@ -14,7 +14,7 @@ editable core and the native extra (no agent, web server, renderer, or LLM):
 
 ```bash
 uv venv --python 3.11 .venv-occt
-uv pip install --python .venv-occt -c scripts/occt-constraints.txt -e "./packages/opencad[occt]" "pytest>=8,<10"
+uv pip install --python .venv-occt -c scripts/occt-constraints.txt -e ".[occt]" "pytest>=8,<10"
 uv run --no-project --python .venv-occt python scripts/test_occt.py --smoke
 uv run --no-project --python .venv-occt python scripts/test_occt.py --junitxml=test-results/occt.xml
 ```

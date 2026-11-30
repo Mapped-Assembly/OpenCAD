@@ -1,14 +1,14 @@
 # opencad
 
 The OpenCAD core: geometry kernel, constraint solver, feature tree, and the
-fluent modelling API — with no web framework and no network dependency.
+fluent modelling API. These modules ship inside the single `formacad`
+distribution alongside the agent and HTTP backend.
 
 Install:
 
 ```bash
-pip install opencad          # pydantic + numpy only
-pip install "opencad[occt]"  # add the OCCT B-rep backend
-pip install "opencad[full]"  # OCCT + scipy solver + networkx graph analysis
+pip install formacad          # CAD/OCCT, agent, and HTTP backend
+pip install "formacad[full]"  # also video encoding and HTTP streaming
 ```
 
 Use:
@@ -56,17 +56,17 @@ typed coupling alongside the joints using `model_dump(mode="json")` and reload
 with `GearCoupling.model_validate`. This models prescribed rigid motion;
 contact dynamics and manufacturing qualification remain separate.
 
-## Related distributions
+## Included modules
 
-- `opencad-agent` — natural-language modelling on top of this package
-- `opencad-backend` — FastAPI HTTP service exposing all of the above
+- `opencad_agent` — natural-language modelling
+- `opencad_server` — FastAPI HTTP service
 
 ## Tests
 
 ```bash
-pytest
+uv run --project ../.. python -m pytest tests
 ```
 
-The suite runs against this package alone. A few integration tests exercise
+The suite exercises the core modules. A few integration tests exercise
 repository files (`examples/`, `docs/schemas/`) and skip automatically when
 the package is tested outside a monorepo checkout.

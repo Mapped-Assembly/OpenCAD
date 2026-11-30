@@ -5,7 +5,7 @@ Internal implementation details belong in architecture docs or source comments.
 
 ## Services
 
-All HTTP services ship in the `opencad-backend` distribution as
+All HTTP services ship in the `formacad` distribution as
 `opencad_server`. Run them together via `opencad_server.app:app`, or one at a
 time by pointing uvicorn at an individual router module.
 

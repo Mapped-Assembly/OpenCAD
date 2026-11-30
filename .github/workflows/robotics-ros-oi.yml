@@ -44,11 +44,11 @@ jobs:
           cache-dependency-path: openindustries/package-lock.json
       - name: Install OpenCAD core and run producer contract tests
         run: |
-          uv sync --package opencad --group test
-          uv run --no-sync --package opencad python -m pytest packages/opencad/tests/robotics/test_ros_oi_handoff.py
+          uv sync --package formacad --group test
+          uv run --no-sync --package formacad python -m pytest packages/opencad/tests/robotics/test_ros_oi_handoff.py
       - name: Generate REAL OpenCAD robot and ROS package
         run: |
-          uv run --no-sync --package opencad python scripts/examples/ros_oi_handoff.py "$RUNNER_TEMP/bench_robot_description"
+          uv run --no-sync --package formacad python scripts/examples/ros_oi_handoff.py "$RUNNER_TEMP/bench_robot_description"
       - name: Install OpenIndustries consumer
         working-directory: openindustries
         run: npm ci

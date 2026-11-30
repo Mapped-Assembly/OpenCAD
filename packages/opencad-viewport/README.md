@@ -92,7 +92,7 @@ deformation is deliberately outside this rigid-joint contract.
 ## Backend
 
 The components are transport-agnostic — they take data through props. The
-included `OpenCadApiClient` targets an `opencad-backend` instance and defaults
+included `OpenCadApiClient` targets the HTTP backend bundled in `formacad` and defaults
 to `http://127.0.0.1:8000`:
 
 ```ts

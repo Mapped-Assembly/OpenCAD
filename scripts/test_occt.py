@@ -1,7 +1,6 @@
 """Run the real OCCT suite without allowing missing native coverage to pass.
 
-This intentionally does not resolve the whole uv workspace: install the core
-package with its occt extra and pytest in an isolated environment first.
+Install the distribution and pytest in an isolated environment first.
 """
 from __future__ import annotations
 
@@ -97,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"OCCT preflight failed: {type(exc).__name__}: {exc}\n"
             'Install the core native extra and pytest, for example:\n'
-            '  uv pip install --python .venv-occt -c scripts/occt-constraints.txt -e "./packages/opencad[occt]" "pytest>=8,<10"',
+            '  uv pip install --python .venv-occt -c scripts/occt-constraints.txt -e ".[occt]" "pytest>=8,<10"',
             file=sys.stderr,
         )
         return 2

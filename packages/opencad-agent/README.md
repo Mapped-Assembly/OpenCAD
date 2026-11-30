@@ -1,6 +1,6 @@
 # opencad-agent
 
-Natural-language CAD modelling on top of the [`opencad`](../opencad) core.
+Natural-language CAD modelling on top of the [`formacad`](../opencad) core.
 
 The agent generates OpenCAD Python, validates it against an isolated analytic
 kernel, repairs it once if validation fails, then executes it — returning the
@@ -9,7 +9,7 @@ generated code, the operations executed, and the updated feature tree.
 Install:
 
 ```bash
-pip install "opencad-agent[llm]"   # [llm] pulls LiteLLM for code generation
+pip install formacad   # includes the agent and LiteLLM
 ```
 
 Use it against an existing runtime:
@@ -63,7 +63,7 @@ safe. HTTP and in-process callers retain their separate service entry points.
 
 The agent never speaks HTTP. It takes a `KernelClient`
 (`opencad.kernel.client`) and the caller picks the transport — an in-process
-`LocalKernelClient`, or the HTTP client that `opencad-backend` supplies.
+`LocalKernelClient`, or the HTTP client in the bundled `opencad_server` modules.
 
 ## Tests
 
