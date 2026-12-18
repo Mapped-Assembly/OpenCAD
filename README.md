@@ -7,11 +7,140 @@ A modular CAD system for parametric, programmable, and AI-assisted design
 [![opencad-viewport](https://img.shields.io/npm/v/opencad-viewport?label=opencad-viewport&logo=npm)](https://www.npmjs.com/package/opencad-viewport)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-[![Exploded view of the M90 brushless motor. Download the interactive HTML demo.](docs/assets/m90-preview.webp)](docs/assets/OpenCAD-README.html?raw=true)
+[![The M90 brushless motor opens along its shaft to reveal the rotor, stator, and cooling jacket.](docs/m90/assets/M90.webp)](docs/m90/cad/M90.stl)
 
-**[Download the interactive M90 motor demo](docs/assets/OpenCAD-README.html?raw=true)** (3.1 MiB). Open the HTML file in a browser. It runs offline without installing OpenCAD.
+**[Explore the M90 motor in 3D](docs/m90/cad/M90.stl)** · [STEP assembly](docs/m90/cad/M90.step?raw=true) · [Python source](docs/m90/cad/motor.py) · [Offline explorer](docs/m90/M90-Explorer.zip?raw=true)
 
-Rotate the motor, pull the assembly apart, or isolate the copper windings. Open **Drive** to see how shaft speed changes the ideal three-phase waveforms. The **Download** menu includes the Python source, STEP assembly, and STL mesh.
+Click the motor to rotate and zoom in GitHub’s STL viewer. Expand a component below for three views, its own 3D model, and the Python code that defines it.
+
+<details>
+<summary><strong>01 · Front shield</strong> — 6 vents</summary>
+
+<img width="32%" alt="Front shield, oblique view" src="docs/m90/assets/0-0.webp"> <img width="32%" alt="Front shield, side view" src="docs/m90/assets/0-1.webp"> <img width="32%" alt="Front shield, opposite view" src="docs/m90/assets/0-2.webp">
+
+The pilot flange centers the motor on its mount. The bearing inside the flange supports the output shaft. Look for the six recessed fasteners around the rim.
+
+[Inspect front shield in 3D](docs/m90/cad/01-shield.stl) · [View the source](docs/m90/cad/motor.py#L85-L91)
+
+```python
+face = turned(44, 13, 8, 32, 0.65, (6, 38, 2, 0))
+for i in range(6):
+    a = radians(60*i)
+    seat = cq.Solid.makeCylinder(3.55, 4, (38*cos(a), 38*sin(a), 36.6))
+    vent = (cq.Workplane().center(26.4, 0).slot2D(16, 6.4, 90).extrude(10)
+            .val().translate((0, 0, 31)).rotate(ZERO, AXIS, 30 + 60*i))
+    face = face.cut(seat, vent)
+```
+
+</details>
+
+<details>
+<summary><strong>02 · Output shaft</strong> — 12 mm diameter</summary>
+
+<img width="32%" alt="Output shaft, oblique view" src="docs/m90/assets/1-0.webp"> <img width="32%" alt="Output shaft, side view" src="docs/m90/assets/1-1.webp"> <img width="32%" alt="Output shaft, opposite view" src="docs/m90/assets/1-2.webp">
+
+The machined slot near the tip accepts a key. The key transfers torque from the rotating shaft to a pulley or coupling.
+
+[Inspect output shaft in 3D](docs/m90/cad/02-shaft.stl) · [View the source](docs/m90/cad/motor.py#L102-L105)
+
+```python
+shaft = turned(SHAFT_RADIUS, 0, 119, -38, 0.65)
+keyway = (cq.Workplane("XZ").center(0, 68).slot2D(21, 3.6, 90)
+          .extrude(4).val().translate((0, 8.25, 0)))
+shaft = shaft.cut(keyway, cq.Solid.makeCylinder(1.65, 9, (0, 0, 73)))
+```
+
+</details>
+
+<details>
+<summary><strong>03 · Rotor</strong> — 10 magnets</summary>
+
+<img width="32%" alt="Rotor, oblique view" src="docs/m90/assets/2-0.webp"> <img width="32%" alt="Rotor, side view" src="docs/m90/assets/2-1.webp"> <img width="32%" alt="Rotor, opposite view" src="docs/m90/assets/2-2.webp">
+
+Ten curved permanent magnets surround the hub. They form five pole pairs, so the drive completes five electrical cycles per shaft revolution.
+
+[Inspect rotor in 3D](docs/m90/cad/03-rotor.stl) · [View the source](docs/m90/cad/motor.py#L109-L112)
+
+```python
+put(2, "Rotor hub", "iron", turned(15.6, 6, 44, -22, 0.44, (6, 11.4, 2.05, 0)))
+put(2, "Permanent magnet", "magnet", arc_band(15.6, 18.9, 360/POLES-2, 40, -20), POLES)
+for z in (-22, 20):
+    put(2, f"Band {z}", "carbon", turned(19, 15.6, 2, z))
+```
+
+</details>
+
+<details>
+<summary><strong>04 · Stator</strong> — 12 winding groups</summary>
+
+<img width="32%" alt="Stator, oblique view" src="docs/m90/assets/3-0.webp"> <img width="32%" alt="Stator, side view" src="docs/m90/assets/3-1.webp"> <img width="32%" alt="Stator, opposite view" src="docs/m90/assets/3-2.webp">
+
+The copper windings wrap around twelve stationary teeth. The inner faces of the teeth sit 0.7 mm from the rotor magnets. The three phases create a rotating magnetic field.
+
+[Inspect stator in 3D](docs/m90/cad/04-stator.stl) · [View the source](docs/m90/cad/motor.py#L120-L123)
+
+```python
+winding = (cq.Workplane("YZ").rect(10.6, 49.3).extrude(12.6)
+           .edges("|X").fillet(4.5).faces(">X").workplane()
+           .rect(5.5, 44.3).cutThruAll().val().translate((22.35, 0, 0)))
+put(3, "Winding envelope", "copper", winding, SLOTS)
+```
+
+</details>
+
+<details>
+<summary><strong>05 · Cooling jacket</strong> — 48 fins</summary>
+
+<img width="32%" alt="Cooling jacket, oblique view" src="docs/m90/assets/4-0.webp"> <img width="32%" alt="Cooling jacket, side view" src="docs/m90/assets/4-1.webp"> <img width="32%" alt="Cooling jacket, opposite view" src="docs/m90/assets/4-2.webp">
+
+The jacket fits around the stator. Its axial fins give heat more surface area to escape into the surrounding air.
+
+[Inspect cooling jacket in 3D](docs/m90/cad/05-jacket.stl) · [View the source](docs/m90/cad/motor.py#L127-L131)
+
+```python
+put(4, "Jacket", "carbon", turned(41, 38, 64, -32, 0.38))
+put(4, "Cooling fin", "carbon", block(4.2, 2.15, 49, (42.9, 0, -1), 0.43), 48)
+put(4, "Front rim", "dark", turned(44, 41, 5, 27, 0.35))
+put(4, "Index band", "orange", turned(43.8, 41, 3.5, 23.5, 0.18))
+put(4, "Rear rim", "iron", turned(44, 41, 6, -32, 0.55))
+```
+
+</details>
+
+<details>
+<summary><strong>06 · Rear cover</strong> — 3 phase leads</summary>
+
+<img width="32%" alt="Rear cover, oblique view" src="docs/m90/assets/5-0.webp"> <img width="32%" alt="Rear cover, side view" src="docs/m90/assets/5-1.webp"> <img width="32%" alt="Rear cover, opposite view" src="docs/m90/assets/5-2.webp">
+
+The rear bearing supports the back of the shaft. Three insulated leads pass through the cable gland to supply the windings.
+
+[Inspect rear cover in 3D](docs/m90/cad/06-cover.stl) · [View the source](docs/m90/cad/motor.py#L132-L136)
+
+```python
+put(5, "Rear cover", "carbon", turned(43.8, 13, 8, -40, 0.8, (6, 38, 2, 0)))
+put(5, "Rear bolt", "steel", socket().rotate(ZERO, (1, 0, 0), 180).translate((38, 0, -40)), 6)
+put(5, "Rear bearing", "steel", turned(13, 6, 6, -38, 0.3))
+put(5, "Dust cap", "iron", turned(22, 0, 3, -43, 0.65))
+put(5, "Cable gland", "dark", block(12, 19, 8, (29, 0, -44), 1.2))
+```
+
+</details>
+
+<details>
+<summary><strong>Rebuild the motor or explore offline</strong></summary>
+
+To open the [offline explorer](docs/m90/M90-Explorer.zip?raw=true), unzip the archive and open `M90-Explorer.html` in a browser. You can switch views and save individual meshes without installing OpenCAD or running JavaScript.
+
+To rebuild the assembly from a checkout, run these commands from the repository root with Python 3.10 or newer.
+
+```bash
+python -m pip install .
+python docs/m90/cad/motor.py
+```
+
+The script writes `M90.step` to the current directory. The STEP and STL files represent each winding as a solid envelope. Individual wire turns and phase leads appear only in the renders. This design study has not been validated for manufacturing.
+
+</details>
 
 <details>
 <summary>More examples · Walking mech, gyroscope, and lab robot</summary>
