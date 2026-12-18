@@ -7,11 +7,22 @@ A modular CAD system for parametric, programmable, and AI-assisted design
 [![opencad-viewport](https://img.shields.io/npm/v/opencad-viewport?label=opencad-viewport&logo=npm)](https://www.npmjs.com/package/opencad-viewport)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+[![Exploded view of the M90 brushless motor. Download the interactive HTML demo.](docs/assets/m90-preview.webp)](docs/assets/OpenCAD-README.html?raw=true)
+
+**[Download the interactive M90 motor demo](docs/assets/OpenCAD-README.html?raw=true)** (3.1 MiB). Open the HTML file in a browser. It runs offline without installing OpenCAD.
+
+Rotate the motor, pull the assembly apart, or isolate the copper windings. Open **Drive** to see how shaft speed changes the ideal three-phase waveforms. The **Download** menu includes the Python source, STEP assembly, and STL mesh.
+
+<details>
+<summary>More examples · Walking mech, gyroscope, and lab robot</summary>
+
 <p align="center">
   <img src="docs/assets/mech-r0-walking.gif" width="32%" alt="Mech R0 walking motion preview" />
   <img src="docs/assets/gyroscope.gif" width="32%" alt="Gyroscope model" />
   <img src="docs/assets/desktop-lab-robot-operating-cycle.gif" width="32%" alt="Desktop lab robot simulated operating cycle" />
 </p>
+
+</details>
 
 ## Install for Claude, Codex, OpenCode, OpenClaw, or NemoClaw
 
